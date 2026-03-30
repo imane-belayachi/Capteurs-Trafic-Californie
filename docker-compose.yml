@@ -1,0 +1,40 @@
+networks:
+  stgcn-network:
+    driver: bridge
+
+volumes:
+  mongo-stgcn-data:
+
+services:
+
+  mongo-stgcn:
+    image: mongo:6
+    container_name: mongo-stgcn
+    networks:
+      - stgcn-network
+    volumes:
+      - mongo-stgcn-data:/data/db
+
+  mongo-express-stgcn:
+    image: mongo-express
+    container_name: mongo-express-stgcn
+    networks:
+      - stgcn-network
+    ports:
+      - "8083:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongo-stgcn
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=pass
+    depends_on:
+      - mongo-stgcn
+
+  app-stgcn:
+    build: .
+    container_name: app-stgcn
+    networks:
+      - stgcn-network
+    ports:
+      - "3002:3000"
+    depends_on:
+      - mongo-stgcn
